@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>ココロトレーニング</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --sky-top: #3a2b52;
+    --sky-bottom: #15101f;
+    --moon: #ffd9ec;
+    --jelly: #efe6ff;
+    --jelly-deep: #c5aee8;
+    --text: #fdf3fa;
+    --accent: #ff8fc7;
+    --accent-deep: #d65a9a;
+  }
+
+  html, body { height: 100%; overflow: hidden; }
+
+  body {
+    font-family: "Hiragino Maru Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+    background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 100%);
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  }
+
+  .star-bg {
+    position: fixed;
+    width: 5px; height: 5px;
+    background: var(--moon);
+    border-radius: 50%;
+    opacity: .5;
+    animation: twinkle 3s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: .15; transform: scale(.8); }
+    50% { opacity: .7; transform: scale(1.1); }
+  }
+
+  .screen {
+    position: fixed;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 22px;
+    text-align: center;
+    gap: 20px;
+  }
+  .screen.active { display: flex; }
+
+  h1 {
+    font-size: clamp(20px, 6vw, 27px);
+    font-weight: 700;
+    line-height: 1.65;
+    letter-spacing: .04em;
+  }
+  .sub {
+    font-size: clamp(14px, 4.3vw, 17px);
+    line-height: 1.9;
+    opacity: .92;
+  }
+  .mission-tag {
+    font-size: 13px;
+    letter-spacing: .25em;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .speech {
+    background: rgba(255,255,255,.96);
+    color: #3a2444;
+    border-radius: 20px;
+    padding: 16px 20px;
+    font-size: clamp(14px, 4.4vw, 17px);
+    font-weight: 700;
+    line-height: 1.8;
+    max-width: 330px;
+    position: relative;
+    border: 2px solid var(--accent);
+  }
+  .speech::after {
+    content: '';
+    position: absolute;
+    top: -12px; left: 50%;
+    transform: translateX(-50%);
+    border: 8px solid transparent;
+    border-bottom: 12px solid var(--accent);
+    border-top: none;
+  }
+
+  .grow-badge {
+    position: fixed;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(0,0,0,.35);
+    border: 1px solid rgba(255,143,199,.4);
+    padding: 8px 20px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 700;
+    z-index: 8;
+    white-space: nowrap;
+  }
+  .grow-badge .lv { color: var(--accent); }
+  .grow-badge .kira { color: var(--moon); }
+
+  /* ───── ルナ ───── */
+  .jelly {
+    position: relative;
+    width: 150px;
+    height: 175px;
+    transition: transform .3s ease;
+  }
+  .jelly-hat {
+    position: absolute;
+    top: -26px; left: 50%;
+    transform: translateX(-50%);
+    font-size: 30px;
+    z-index: 3;
+    min-height: 36px;
+  }
+  .horn {
+    position: absolute;
+    top: 8px;
+    width: 0; height: 0;
+    border-left: 11px solid transparent;
+    border-right: 11px solid transparent;
+    border-bottom: 26px solid #2a1d3a;
+    z-index: 2;
+  }
+  .horn::after {
+    content: '';
+    position: absolute;
+    left: -6px; top: 8px;
+    width: 0; height: 0;
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-bottom: 14px solid var(--accent);
+  }
+  .horn.l { left: 16px; transform: rotate(-24deg); }
+  .horn.r { right: 16px; transform: rotate(24deg); }
+  .jelly-body {
+    width: 130px;
+    height: 110px;
+    margin: 0 auto;
+    background: radial-gradient(circle at 38% 30%, #fff 0%, var(--jelly) 40%, var(--jelly-deep) 100%);
+    border-radius: 65px 65px 48px 48px;
+    position: relative;
+    box-shadow: 0 0 44px rgba(255, 143, 199, .35);
+    z-index: 1;
+  }
+  .eye {
+    position: absolute;
+    top: 52px;
+    width: 11px; height: 15px;
+    background: #2a1d3a;
+    border-radius: 50%;
+  }
+  .eye.l { left: 38px; }
+  .eye.r { right: 38px; }
+  .mouth {
+    position: absolute;
+    top: 70px; left: 50%;
+    transform: translateX(-50%);
+    width: 15px; height: 8px;
+    border-bottom: 3px solid #2a1d3a;
+    border-radius: 0 0 14px 14px;
+  }
+  .cheek {
+    position: absolute;
+    top: 64px;
+    width: 13px; height: 7px;
+    background: var(--accent);
+    border-radius: 50%;
+    opacity: .75;
+  }
+  .cheek.l { left: 22px; }
+  .cheek.r { right: 22px; }
+  .legs {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: -6px;
+  }
+  .leg {
+    width: 10px; height: 38px;
+    background: linear-gradient(180deg, var(--jelly-deep), transparent);
+    border-radius: 6px;
+    animation: sway 2.6s ease-in-out infinite;
+    transform-origin: top center;
+  }
+  .leg:nth-child(2) { animation-delay: .3s; height: 46px; }
+  .leg:nth-child(3) { animation-delay: .6s; }
+  .leg:nth-child(4) { animation-delay: .15s; height: 46px; }
+  .leg:nth-child(5) { animation-delay: .45s; }
+  @keyframes sway {
+    0%, 100% { transform: rotate(-7deg); }
+    50% { transform: rotate(7deg); }
+  }
+  .float { animation: floaty 4.5s ease-in-out infinite; }
+  @keyframes floaty {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-14px); }
+  }
+
+  .charm-orbit {
+    position: fixed;
+    font-size: 30px;
+    animation: swim 8s ease-in-out infinite;
+    pointer-events: none;
+    z-index: 1;
+    filter: drop-shadow(0 0 10px rgba(255,143,199,.55));
+  }
+  @keyframes swim {
+    0%, 100% { transform: translate(0, 0) rotate(-6deg); }
+    25% { transform: translate(14px, -18px) rotate(6deg); }
+    50% { transform: translate(-8px, -28px) rotate(-5deg); }
+    75% { transform: translate(-16px, -10px) rotate(5deg); }
+  }
+
+  .btn {
+    border: none;
+    font-family: inherit;
+    font-size: clamp(17px, 5.2vw, 21px);
+    font-weight: 700;
+    color: #2a1d3a;
+    background: var(--accent);
+    padding: 18px 42px;
+    border-radius: 999px;
+    box-shadow: 0 5px 0 var(--accent-deep), 0 10px 24px rgba(0,0,0,.35);
+    cursor: pointer;
+    letter-spacing: .06em;
+    transition: transform .1s;
+    min-height: 60px;
+    z-index: 3;
+  }
+  .btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--accent-deep); }
+  .btn.ghost {
+    background: transparent;
+    color: var(--text);
+    box-shadow: none;
+    border: 2px solid rgba(255,143,199,.5);
+    font-size: clamp(14px, 4.4vw, 17px);
+    padding: 13px 28px;
+    min-height: 50px;
+  }
+
+  /* メニューカード */
+  .menu-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    width: min(320px, 86vw);
+    border: 1px solid rgba(255,143,199,.35);
+    background: rgba(255,255,255,.08);
+    border-radius: 18px;
+    padding: 14px 18px;
+    cursor: pointer;
+    color: var(--text);
+    font-family: inherit;
+    text-align: left;
+    transition: transform .1s, background .2s;
+  }
+  .menu-card:active { transform: scale(.96); background: rgba(255,143,199,.22); }
+  .menu-card .ic { font-size: 32px; }
+  .menu-card .t { font-size: 16px; font-weight: 700; }
+  .menu-card .d { font-size: 12.5px; opacity: .8; margin-top: 2px; }
+
+  /* ───── フォーカス・ミッション ───── */
+  #starField { position: fixed; inset: 0; }
+  .pick-star {
+    position: absolute;
+    font-size: 42px;
+    opacity: .22;
+    transition: opacity .4s, transform .4s, filter .4s;
+    cursor: pointer;
+    transform: scale(.85);
+    padding: 10px;
+  }
+  .pick-star.glow {
+    opacity: 1;
+    transform: scale(1.2);
+    filter: drop-shadow(0 0 16px var(--accent));
+    animation: pulse 1.2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1.1); }
+    50% { transform: scale(1.3); }
+  }
+  .pick-star.got { animation: gotStar .5s ease-out forwards !important; }
+  @keyframes gotStar {
+    50% { transform: scale(1.6); filter: drop-shadow(0 0 24px #fff); }
+    100% { transform: scale(0) translateY(-40px); opacity: 0; }
+  }
+  .hud {
+    position: fixed;
+    top: 58px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 17px;
+    font-weight: 700;
+    background: rgba(0,0,0,.35);
+    border: 1px solid rgba(255,143,199,.4);
+    padding: 9px 22px;
+    border-radius: 999px;
+    z-index: 5;
+    white-space: nowrap;
+  }
+  .field-title {
+    position: fixed;
+    bottom: 26px;
+    left: 0; right: 0;
+    text-align: center;
+    font-size: clamp(14px, 4.4vw, 18px);
+    font-weight: 700;
+    z-index: 5;
+    pointer-events: none;
+    text-shadow: 0 2px 8px rgba(0,0,0,.5);
+    line-height: 1.7;
+  }
+  .gentle-msg {
+    position: fixed;
+    top: 42%;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: clamp(17px, 5.2vw, 22px);
+    font-weight: 700;
+    color: var(--accent);
+    text-shadow: 0 2px 8px rgba(0,0,0,.6);
+    pointer-events: none;
+    animation: gentleUp 1.4s ease-out forwards;
+    z-index: 6;
+    white-space: nowrap;
+  }
+  @keyframes gentleUp {
+    0% { opacity: 0; transform: translate(-50%, 10px); }
+    20% { opacity: 1; transform: translate(-50%, 0); }
+    80% { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%, -16px); }
+  }
+
+  /* ───── ムーン・トレース ───── */
+  #moonField { position: fixed; inset: 0; }
+  #traceMoon {
+    position: fixed;
+    font-size: 52px;
+    transform: translate(-50%, -50%);
+    filter: drop-shadow(0 0 14px rgba(255,217,236,.6));
+    pointer-events: none;
+    z-index: 4;
+    transition: filter .3s;
+  }
+  #traceMoon.touched {
+    filter: drop-shadow(0 0 26px var(--accent)) brightness(1.2);
+  }
+  .trace-progress {
+    position: fixed;
+    top: 58px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(260px, 70vw);
+    z-index: 5;
+  }
+  .trace-progress .bar {
+    height: 12px;
+    background: rgba(255,255,255,.12);
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid rgba(255,143,199,.35);
+  }
+  .trace-progress .fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--moon));
+    border-radius: 999px;
+    transition: width .2s linear;
+  }
+
+  /* ───── ブレス ───── */
+  .breath-stage {
+    position: relative;
+    width: 230px;
+    height: 230px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .breath-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 3px dashed rgba(255,255,255,.28);
+    transition: border-color .3s, box-shadow .3s;
+  }
+  .breath-ring.holding {
+    border-color: var(--accent);
+    box-shadow: 0 0 26px rgba(255,143,199,.5);
+  }
+  #breathJelly {
+    transform: scale(.75);
+    transition: transform 4s ease-in-out;
+  }
+  .breath-word {
+    font-size: clamp(20px, 6vw, 27px);
+    font-weight: 700;
+    letter-spacing: .08em;
+    min-height: 1.6em;
+  }
+  .breath-count {
+    font-size: clamp(16px, 4.8vw, 20px);
+    opacity: .8;
+    min-height: 1.5em;
+  }
+  .dots { display: flex; gap: 12px; }
+  .dot {
+    width: 13px; height: 13px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.22);
+  }
+  .dot.done { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+
+  /* ───── メンタルチェック ───── */
+  .faces {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .face-btn {
+    border: 1px solid rgba(255,143,199,.3);
+    background: rgba(255,255,255,.08);
+    border-radius: 20px;
+    padding: 14px 8px;
+    width: 84px;
+    cursor: pointer;
+    font-family: inherit;
+    color: var(--text);
+    transition: transform .1s, background .2s;
+  }
+  .face-btn:active { transform: scale(.92); background: rgba(255,143,199,.25); }
+  .face-btn .emoji { font-size: 36px; display: block; }
+  .face-btn .label { font-size: 12.5px; margin-top: 6px; display: block; line-height: 1.45; }
+
+  /* ───── リザルト ───── */
+  .confetti {
+    position: fixed;
+    top: -20px;
+    width: 9px; height: 13px;
+    border-radius: 3px;
+    animation: fall linear forwards;
+    z-index: 2;
+  }
+  @keyframes fall {
+    to { transform: translateY(110vh) rotate(720deg); }
+  }
+  .meter-change {
+    font-size: clamp(22px, 7vw, 30px);
+    font-weight: 700;
+    letter-spacing: .1em;
+    animation: kiraPop .6s ease-out;
+  }
+  .meter-change .down { color: #8ee8d0; }
+  @keyframes kiraPop {
+    0% { transform: scale(0); }
+    70% { transform: scale(1.25); }
+    100% { transform: scale(1); }
+  }
+  .point-list {
+    width: min(290px, 82vw);
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,143,199,.3);
+    border-radius: 16px;
+    padding: 12px 18px;
+    font-size: clamp(14px, 4.2vw, 16px);
+    font-weight: 700;
+  }
+  .point-list .row {
+    display: flex;
+    justify-content: space-between;
+    padding: 5px 0;
+  }
+  .point-list .row .pt { color: var(--moon); }
+  .point-list .total {
+    border-top: 1px dashed rgba(255,143,199,.4);
+    margin-top: 4px;
+    padding-top: 9px;
+    color: var(--accent);
+    font-size: 1.1em;
+  }
+  .record-line {
+    font-size: clamp(13px, 4vw, 15px);
+    opacity: .9;
+  }
+  .record-line b { color: var(--accent); }
+  .lv-bar-wrap { width: min(280px, 80vw); }
+  .lv-bar-label { font-size: 13px; margin-bottom: 6px; opacity: .9; }
+  .lv-bar {
+    height: 14px;
+    background: rgba(255,255,255,.12);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .lv-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--moon));
+    border-radius: 999px;
+    transition: width 1.2s ease-out .4s;
+  }
+
+  #scrLevelup {
+    background: radial-gradient(circle at 50% 35%, rgba(255,143,199,.22), transparent 60%);
+  }
+  .levelup-title {
+    font-size: clamp(24px, 7.4vw, 33px);
+    font-weight: 700;
+    color: var(--accent);
+    text-shadow: 0 0 20px rgba(255,143,199,.9);
+    animation: kiraPop .7s ease-out;
+    letter-spacing: .08em;
+  }
+  .new-friend {
+    font-size: 80px;
+    animation: friendIn 1s ease-out;
+  }
+  @keyframes friendIn {
+    0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+    70% { transform: scale(1.3) rotate(10deg); }
+    100% { transform: scale(1) rotate(0); opacity: 1; }
+  }
+  .friend-name {
+    font-size: clamp(18px, 5.4vw, 23px);
+    font-weight: 700;
+  }
+  .ray {
+    position: fixed;
+    top: 50%; left: 50%;
+    width: 4px; height: 50vh;
+    background: linear-gradient(180deg, rgba(255,143,199,.55), transparent);
+    transform-origin: top center;
+    animation: rayspin 6s linear infinite;
+    pointer-events: none;
+    z-index: 0;
+  }
+  @keyframes rayspin { to { transform: rotate(360deg); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .float, .leg, .star-bg, .charm-orbit, .ray, .pick-star.glow { animation: none !important; }
+    #breathJelly { transition-duration: .5s; }
+  }
+</style>
+</head>
+<body>
+
+<div class="grow-badge"><span id="badgeName">ビギナー</span> <span class="lv" id="badgeLv">Lv.1</span>　<span class="kira" id="badgeKira">💜 0</span></div>
+
+<!-- ① ホーム -->
+<section class="screen active" id="scrStart">
+  <div class="jelly float" id="startJelly">
+    <div class="jelly-hat" id="startHat"></div>
+    <div class="horn l"></div><div class="horn r"></div>
+    <div class="jelly-body">
+      <span class="eye l"></span><span class="eye r"></span>
+      <span class="cheek l"></span><span class="cheek r"></span>
+      <span class="mouth"></span>
+    </div>
+    <div class="legs"><span class="leg"></span><span class="leg"></span><span class="leg"></span><span class="leg"></span><span class="leg"></span></div>
+  </div>
+  <div class="speech" id="startSpeech"></div>
+  <button class="btn" onclick="preCheck()">トレーニング スタート</button>
+</section>
+
+<!-- ②a 事前チェック -->
+<section class="screen" id="scrPreCheck">
+  <div class="mission-tag">BEFORE CHECK</div>
+  <h1>まず きろく。<br>今のイライラは どれくらい？</h1>
+  <p class="sub">正直に こたえるほど、<br>あとで ポイントが ふえるよ。</p>
+  <div class="faces">
+    <button class="face-btn" onclick="setPre(1)"><span class="emoji">😌</span><span class="label">イライラ<br>してない</span></button>
+    <button class="face-btn" onclick="setPre(2)"><span class="emoji">🙂</span><span class="label">少し<br>イライラ</span></button>
+    <button class="face-btn" onclick="setPre(3)"><span class="emoji">😣</span><span class="label">けっこう<br>イライラ</span></button>
+    <button class="face-btn" onclick="setPre(4)"><span class="emoji">😡</span><span class="label">MAX<br>イライラ</span></button>
+  </div>
+</section>
+
+<!-- ③ フォーカス・ミッション -->
+<section class="screen" id="scrStars">
+  <div id="starField"></div>
+  <div class="hud" id="starHud">のこり 8</div>
+  <div class="field-title">FOCUS MISSION<br>光った星だけを、おちついてタッチ</div>
+</section>
+
+<!-- ④ ブレスのせつめい -->
+<section class="screen" id="scrBreathIntro">
+  <div class="mission-tag">NEXT MISSION</div>
+  <h1>ブレス・トレーニング</h1>
+  <div class="speech">これはスポーツせんしゅや<br>うちゅうひこうしも 本当に<br>使っている こきゅうのワザ。<br><br><b>画面をおしている間</b>にルナが<br>ふくらむから、鼻から息をすって。<br><b>ゆびをはなしたら</b>、口から<br>ゆっくり はき出してね。</div>
+  <button class="btn" onclick="startBreath()">スタート</button>
+</section>
+
+<!-- ⑤ ブレス -->
+<section class="screen" id="scrBreath">
+  <div class="breath-stage">
+    <div class="breath-ring" id="breathRing"></div>
+    <div class="jelly" id="breathJelly">
+      <div class="jelly-hat" id="breathHat"></div>
+      <div class="horn l"></div><div class="horn r"></div>
+      <div class="jelly-body">
+        <span class="eye l"></span><span class="eye r"></span>
+        <span class="cheek l"></span><span class="cheek r"></span>
+        <span class="mouth"></span>
+      </div>
+      <div class="legs"><span class="leg"></span><span class="leg"></span><span class="leg"></span><span class="leg"></span><span class="leg"></span></div>
+    </div>
+  </div>
+  <div>
+    <div class="breath-word" id="breathWord">じゅんびは いい？</div>
+    <div class="breath-count" id="breathCount">&nbsp;</div>
+  </div>
+  <div class="dots" id="breathDots"></div>
+</section>
+
+<!-- ⑥ ムーン・トレース -->
+<section class="screen" id="scrMoon">
+  <div id="moonField"></div>
+  <div id="traceMoon">🌙</div>
+  <div class="trace-progress">
+    <div class="bar"><div class="fill" id="traceFill"></div></div>
+  </div>
+  <div class="field-title">MOON TRACE<br>お月さまに ゆびを そえて、いっしょに おさんぽ</div>
+</section>
+
+<!-- ⑦ 事後チェック -->
+<section class="screen" id="scrCheck">
+  <div class="mission-tag">AFTER CHECK</div>
+  <h1>トレーニングのあと、<br>イライラは どれくらい？</h1>
+  <div class="faces">
+    <button class="face-btn" onclick="setPost(1)"><span class="emoji">😌</span><span class="label">もう<br>へいき</span></button>
+    <button class="face-btn" onclick="setPost(2)"><span class="emoji">🙂</span><span class="label">少し<br>イライラ</span></button>
+    <button class="face-btn" onclick="setPost(3)"><span class="emoji">😣</span><span class="label">けっこう<br>イライラ</span></button>
+    <button class="face-btn" onclick="setPost(4)"><span class="emoji">😡</span><span class="label">MAX<br>イライラ</span></button>
+  </div>
+</section>
+
+<!-- ⑧ おかわりメニュー -->
+<section class="screen" id="scrMenu">
+  <div class="mission-tag">EXTRA</div>
+  <h1 id="menuTitle">もう少し クールダウンする？</h1>
+  <p class="sub">やってもいいし、<br>ここで おわっても ポイントは入るよ。</p>
+  <button class="menu-card" onclick="extraMission('stars')">
+    <span class="ic">⭐</span>
+    <span><span class="t">フォーカス・ミッション</span><br><span class="d">光る星を おちついてタッチ</span></span>
+  </button>
+  <button class="menu-card" onclick="extraMission('breath')">
+    <span class="ic">🫧</span>
+    <span><span class="t">ブレス・トレーニング</span><br><span class="d">ルナと いっしょに こきゅう</span></span>
+  </button>
+  <button class="menu-card" onclick="extraMission('moon')">
+    <span class="ic">🌙</span>
+    <span><span class="t">ムーン・トレース</span><br><span class="d">お月さまと ゆっくり おさんぽ</span></span>
+  </button>
+  <button class="btn ghost" onclick="finishSession()">きょうは ここまで → けっか</button>
+</section>
+
+<!-- ⑨ リザルト -->
+<section class="screen" id="scrGoal">
+  <div class="mission-tag">RESULT</div>
+  <h1 id="goalTitle"></h1>
+  <div class="meter-change" id="meterChange"></div>
+  <p class="sub" id="goalSub"></p>
+  <div class="point-list" id="pointList"></div>
+  <div class="record-line" id="recordLine"></div>
+  <div class="lv-bar-wrap">
+    <div class="lv-bar-label" id="lvBarLabel"></div>
+    <div class="lv-bar"><div class="lv-bar-fill" id="lvBarFill"></div></div>
+  </div>
+  <button class="btn" onclick="afterGoal()">OK</button>
+</section>
+
+<!-- ⑩ ランクアップ -->
+<section class="screen" id="scrLevelup">
+  <div class="ray"></div>
+  <div class="ray" style="animation-delay:-2s"></div>
+  <div class="ray" style="animation-delay:-4s"></div>
+  <div class="levelup-title">RANK UP！</div>
+  <div class="new-friend" id="newFriendEmoji">🖤</div>
+  <div class="friend-name" id="newFriendName"></div>
+  <p class="sub" id="levelupSub"></p>
+  <button class="btn" onclick="restart()">ゲット！</button>
+</section>
+
+<script>
+  const NAME = 'ちなつ';
+  const SAVE_KEY = 'kokoro_chinatsu';
+  const PER_LEVEL = 6;
+
+  let save = { kira: 0, wins: 0 };
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) save = Object.assign({ kira: 0, wins: 0 }, JSON.parse(raw));
+  } catch (e) {}
+  function persist() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {}
+  }
+  function levelOf(k) { return Math.floor(k / PER_LEVEL) + 1; }
+
+  const HATS = ['', '🎀', '🦇', '⚡', '🔮', '👑', '👑', '👑', '👑'];
+  const CHARMS = [
+    null,
+    { e: '🖤', n: 'ブラックハート' },
+    { e: '🦇', n: 'こあくまバット' },
+    { e: '🌹', n: 'ミッドナイトローズ' },
+    { e: '⚡', n: 'サンダーチャーム' },
+    { e: '🔮', n: 'ミラクルクリスタル' },
+    { e: '🌙', n: 'ダークムーン' },
+    { e: '💜', n: 'パープルハート' },
+    { e: '👑', n: 'クイーンズクラウン' }
+  ];
+  const TITLES = ['ビギナー', 'チャレンジャー', 'エキスパート', 'マスター', 'グランドマスター', 'レジェンド'];
+
+  function hatOf(lv) { return HATS[Math.min(lv - 1, HATS.length - 1)]; }
+  function scaleOf(lv) { return Math.min(.88 + lv * .05, 1.3); }
+  function titleOf(lv) {
+    const base = TITLES[Math.min(lv - 1, TITLES.length - 1)];
+    // 全チャームせいは(Lv9)のあとは レジェンド★を あつめる
+    const stars = lv - CHARMS.length;  // Lv10で★1、Lv11で★2…
+    return stars >= 1 ? base + ' ★' + stars : base;
+  }
+
+  function refreshGrow() {
+    const lv = levelOf(save.kira);
+    document.getElementById('badgeLv').textContent = 'Lv.' + lv;
+    document.getElementById('badgeKira').textContent = '💜 ' + save.kira;
+    document.getElementById('badgeName').textContent = titleOf(lv);
+    ['startHat','breathHat'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = hatOf(lv);
+    });
+    const sj = document.getElementById('startJelly');
+    if (sj) sj.style.transform = 'scale(' + scaleOf(lv) + ')';
+
+    document.querySelectorAll('.charm-orbit').forEach(f => f.remove());
+    const spots = [[8,18],[78,14],[6,68],[80,70],[14,42],[72,44],[40,8],[42,80]];
+    for (let i = 2; i <= lv && i < CHARMS.length + 1; i++) {
+      const ch = CHARMS[i - 1];
+      if (!ch) continue;
+      const f = document.createElement('div');
+      f.className = 'charm-orbit';
+      f.textContent = ch.e;
+      const sp = spots[(i - 2) % spots.length];
+      f.style.left = sp[0] + 'vw';
+      f.style.top = sp[1] + 'vh';
+      f.style.animationDelay = (-i * 1.3) + 's';
+      document.body.appendChild(f);
+    }
+  }
+
+  function refreshGreeting() {
+    const lv = levelOf(save.kira);
+    const sp = document.getElementById('startSpeech');
+    if (save.kira === 0) {
+      sp.innerHTML = NAME + 'ちゃん、はじめまして。<br>クラゲのルナだよ。<br>イライラやモヤモヤを 自分で<br>コントロールする力って、<br>大人でも できない人が多いんだ。<br>ここで こっそり きたえていこう。';
+    } else if (lv >= 4) {
+      sp.innerHTML = 'おかえり、' + NAME + 'ちゃん。<br>もう' + save.wins + '回も トレーニングを<br>やりきってきたんだね。<br>正直、すごいと思う。<br>今日も やっていこう。';
+    } else {
+      sp.innerHTML = NAME + 'ちゃん、おつかれさま。<br>イライラした時も、してない時も、<br>トレーニングは ポイントになるよ。<br>じゅんびが できたら はじめよう。';
+    }
+  }
+
+  for (let i = 0; i < 20; i++) {
+    const s = document.createElement('div');
+    s.className = 'star-bg';
+    s.style.left = Math.random() * 100 + 'vw';
+    s.style.top = Math.random() * 100 + 'vh';
+    s.style.animationDelay = (Math.random() * 3) + 's';
+    document.body.appendChild(s);
+  }
+
+  function show(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    // バッジはホームだけ(文字かさなりぼうし)
+    document.querySelector('.grow-badge').style.display = (id === 'scrStart') ? 'flex' : 'none';
+  }
+
+  let actx = null;
+  function tone(freq, dur, type, vol) {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = actx.createOscillator();
+      const g = actx.createGain();
+      o.type = type || 'sine';
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(vol || .07, actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(.001, actx.currentTime + dur);
+      o.connect(g); g.connect(actx.destination);
+      o.start(); o.stop(actx.currentTime + dur);
+    } catch (e) {}
+  }
+
+  // ───── セッションの ながれ ─────
+  let preLevel = 0;
+  let postLevel = 0;
+  let extraCount = 0;
+
+  function preCheck() { show('scrPreCheck'); }
+
+  function setPre(v) {
+    preLevel = v;
+    extraCount = 0;
+    startStars();
+  }
+
+  function setPost(v) {
+    postLevel = v;
+    if (extraCount >= 2) { finishSession(); return; }
+    // まいかい メニューを 出す(あそぶかどうかは えらべる)
+    document.getElementById('menuTitle').innerHTML = (v >= 3)
+      ? 'まだ ムカムカが のこってるね。<br>もう少し クールダウンする？'
+      : 'いいかんじ！<br>おまけで もうひとつ あそぶ？';
+    show('scrMenu');
+  }
+
+  function extraMission(kind) {
+    extraCount++;
+    if (kind === 'stars') startStars();
+    else if (kind === 'breath') startBreath();
+    else startMoon();
+  }
+
+  // ───── フォーカス・ミッション ─────
+  const STAR_TOTAL = 8;
+  let starsLeft = 0;
+  let starEls = [];
+  let glowIdx = -1;
+  let starTimer = null;
+  let didBreathIntro = false;
+  const GENTLE_MSGS = ['ゆっくりで OK', 'しんこきゅう、しんこきゅう', '光るまで まつのが コツ', 'ゆっくりが 一番強い'];
+
+  function startStars() {
+    show('scrStars');
+    const field = document.getElementById('starField');
+    field.innerHTML = '';
+    starEls = [];
+    starsLeft = STAR_TOTAL;
+    glowIdx = -1;
+    updateStarHud();
+
+    for (let i = 0; i < STAR_TOTAL; i++) {
+      const st = document.createElement('div');
+      st.className = 'pick-star';
+      st.textContent = '⭐';
+      st.style.left = (8 + Math.random() * 72) + 'vw';
+      st.style.top = (16 + Math.random() * 52) + 'vh';
+      st.dataset.idx = i;
+      st.addEventListener('pointerdown', (ev) => {
+        ev.stopPropagation();
+        onStarTap(+st.dataset.idx, st);
+      });
+      field.appendChild(st);
+      starEls.push(st);
+    }
+    clearTimeout(starTimer);
+    starTimer = setTimeout(nextGlow, 1500);
+  }
+
+  function nextGlow() {
+    // まえの光を ぜんぶ けしてから つぎを 光らせる(二重光ぼうし)
+    starEls.forEach(s => s.classList.remove('glow'));
+    const alive = starEls.filter(s => !s.classList.contains('got'));
+    if (!alive.length) return;
+    const pick = alive[Math.floor(Math.random() * alive.length)];
+    glowIdx = +pick.dataset.idx;
+    pick.classList.add('glow');
+    tone(880, .25, 'sine', .05);
+  }
+
+  function onStarTap(idx, el) {
+    if (el.classList.contains('got')) return;
+    // 「じっさいに光って見えている星」を せいかいにする(ズレぼうし)
+    if (!el.classList.contains('glow')) { gentleMsg(); return; }
+
+    el.classList.remove('glow');
+    el.classList.add('got');
+    glowIdx = -1;
+    starsLeft--;
+    updateStarHud();
+    tone(1047, .3, 'sine', .09);
+    if (navigator.vibrate) navigator.vibrate(20);
+
+    if (starsLeft <= 0) {
+      setTimeout(() => {
+        if (!didBreathIntro) { didBreathIntro = true; show('scrBreathIntro'); }
+        else { show('scrCheck'); }
+      }, 900);
+    } else {
+      clearTimeout(starTimer);
+      starTimer = setTimeout(nextGlow, 1800 + Math.random() * 700);
+    }
+  }
+
+  let msgCooldown = 0;
+  function gentleMsg() {
+    const now = Date.now();
+    if (now - msgCooldown < 1500) return;
+    msgCooldown = now;
+    const m = document.createElement('div');
+    m.className = 'gentle-msg';
+    m.textContent = GENTLE_MSGS[Math.floor(Math.random() * GENTLE_MSGS.length)];
+    document.body.appendChild(m);
+    setTimeout(() => m.remove(), 1450);
+    tone(330, .3, 'sine', .04);
+  }
+
+  function updateStarHud() {
+    document.getElementById('starHud').textContent =
+      starsLeft > 0 ? 'のこり ' + starsLeft : 'ミッション コンプリート✨';
+  }
+
+  // ───── ブレス ─────
+  const CYCLES = 4;
+  let breathTimers = [];
+
+  function startBreath() {
+    show('scrBreath');
+    breathTimers.forEach(clearTimeout);
+    breathTimers = [];
+    const dots = document.getElementById('breathDots');
+    dots.innerHTML = '';
+    for (let i = 0; i < CYCLES; i++) dots.innerHTML += '<span class="dot"></span>';
+
+    const word = document.getElementById('breathWord');
+    const count = document.getElementById('breathCount');
+    const jelly = document.getElementById('breathJelly');
+    const ring = document.getElementById('breathRing');
+    const scr = document.getElementById('scrBreath');
+    jelly.style.transform = 'scale(.75)';
+
+    const down = () => { ring.classList.add('holding'); };
+    const up = () => { ring.classList.remove('holding'); };
+    scr.addEventListener('pointerdown', down);
+    scr.addEventListener('pointerup', up);
+    scr.addEventListener('pointercancel', up);
+
+    let t = 0;
+    const at = (sec, fn) => breathTimers.push(setTimeout(fn, sec * 1000));
+
+    word.textContent = 'じゅんびは いい？';
+    count.innerHTML = '&nbsp;';
+    t = 1.8;
+
+    for (let c = 0; c < CYCLES; c++) {
+      at(t, () => {
+        word.textContent = 'おしながら、鼻から すって';
+        jelly.style.transform = 'scale(1.15)';
+        tone(392, .4);
+      });
+      for (let n = 1; n <= 4; n++) {
+        at(t + n - 1, () => { count.textContent = '・'.repeat(n); });
+      }
+      t += 4;
+      at(t, () => {
+        word.textContent = 'はなして、口から ゆっくり';
+        jelly.style.transform = 'scale(.75)';
+        tone(294, .4);
+      });
+      for (let n = 1; n <= 4; n++) {
+        at(t + n - 1, () => { count.textContent = '・'.repeat(n); });
+      }
+      t += 4;
+      at(t, ((idx) => () => {
+        const ds = document.querySelectorAll('#breathDots .dot');
+        if (ds[idx]) ds[idx].classList.add('done');
+        tone(523, .3);
+      })(c));
+    }
+
+    at(t + .8, () => {
+      word.textContent = 'パーフェクト';
+      count.innerHTML = '&nbsp;';
+      tone(659, .5);
+    });
+    at(t + 2.4, () => {
+      scr.removeEventListener('pointerdown', down);
+      scr.removeEventListener('pointerup', up);
+      scr.removeEventListener('pointercancel', up);
+      show('scrCheck');
+    });
+  }
+
+  // ───── ムーン・トレース ─────
+  let moonRAF = null;
+
+  function startMoon() {
+    show('scrMoon');
+    const moon = document.getElementById('traceMoon');
+    const fill = document.getElementById('traceFill');
+    const scr = document.getElementById('scrMoon');
+
+    const cx = window.innerWidth / 2;
+    const cy = window.innerHeight / 2;
+    const rx = Math.min(window.innerWidth * .32, 150);
+    const ry = Math.min(window.innerHeight * .22, 170);
+    let angle = -Math.PI / 2;
+    let progress = 0;       // 0〜100
+    const NEED_MS = 14000;  // ふれてる時間 ごうけい14びょう
+    let px = -999, py = -999, pdown = false;
+    let lastT = performance.now();
+
+    const onMove = (e) => { px = e.clientX; py = e.clientY; };
+    const onDown = (e) => { pdown = true; px = e.clientX; py = e.clientY; };
+    const onUp = () => { pdown = false; };
+    scr.addEventListener('pointermove', onMove);
+    scr.addEventListener('pointerdown', onDown);
+    scr.addEventListener('pointerup', onUp);
+    scr.addEventListener('pointercancel', onUp);
+
+    function loop(t) {
+      const dt = Math.min(t - lastT, 50);
+      lastT = t;
+      angle += dt * 0.00035; // ゆっくり まわる
+      const mx = cx + Math.cos(angle) * rx;
+      const my = cy + Math.sin(angle) * ry;
+      moon.style.left = mx + 'px';
+      moon.style.top = my + 'px';
+
+      const near = pdown && Math.hypot(px - mx, py - my) < 70;
+      moon.classList.toggle('touched', near);
+      if (near) {
+        progress += dt / NEED_MS * 100;
+        fill.style.width = Math.min(progress, 100) + '%';
+        if (Math.floor(progress) % 10 === 0) tone(520 + progress * 3, .08, 'sine', .025);
+      }
+
+      if (progress >= 100) {
+        cleanup();
+        tone(784, .4); setTimeout(() => tone(1047, .5), 250);
+        setTimeout(() => show('scrCheck'), 900);
+        return;
+      }
+      moonRAF = requestAnimationFrame(loop);
+    }
+
+    function cleanup() {
+      cancelAnimationFrame(moonRAF);
+      scr.removeEventListener('pointermove', onMove);
+      scr.removeEventListener('pointerdown', onDown);
+      scr.removeEventListener('pointerup', onUp);
+      scr.removeEventListener('pointercancel', onUp);
+    }
+
+    fill.style.width = '0%';
+    moonRAF = requestAnimationFrame(loop);
+  }
+
+  // ───── リザルト ─────
+  let pendingLevelup = 0;
+
+  function finishSession() {
+    show('scrGoal');
+    const title = document.getElementById('goalTitle');
+    const sub = document.getElementById('goalSub');
+    const meter = document.getElementById('meterChange');
+    const list = document.getElementById('pointList');
+    const rec = document.getElementById('recordLine');
+
+    const drop = Math.max(preLevel - postLevel, 0);
+    const calm = postLevel <= 2;
+
+    // ポイントけいさん: 正直に やりきることが 一番とく
+    let rows = [];
+    let total = 1;
+    rows.push(['やりきりボーナス', 1]);
+    if (drop > 0) { rows.push(['イライラ ダウン ×' + drop, drop]); total += drop; }
+    if (calm) { rows.push(['クール たっせい', 1]); total += 1; }
+    if (preLevel === 1) { rows.push(['れんしゅう ボーナス', 1]); total += 1; }
+    if (!calm && drop === 0) { rows.push(['正直ボーナス', 1]); total += 1; }
+
+    // メッセージ
+    const FACE = ['', '😌', '🙂', '😣', '😡'];
+    meter.innerHTML = FACE[preLevel] + ' → ' + FACE[postLevel] +
+      (drop > 0 ? ' <span class="down">▼' + drop + '</span>' : '');
+
+    if (calm && preLevel >= 3) {
+      title.textContent = 'パーフェクト・コントロール';
+      sub.innerHTML = 'MAXのイライラを 自分の力で<br>下げられた。これは 大人でも<br>むずかしい、本物のスキルだよ。';
+      save.wins++;
+    } else if (drop > 0) {
+      title.textContent = 'ナイス・コントロール';
+      sub.innerHTML = 'ちゃんと 下がってる。<br>イライラは「ゼロにする」じゃなくて<br>「小さくする」で 大せいこうなんだ。';
+      save.wins++;
+    } else if (calm) {
+      title.textContent = 'グッド・トレーニング';
+      sub.innerHTML = 'おちついてる時の れんしゅうが、<br>本番で 一番きいてくるんだよ。';
+      save.wins++;
+    } else {
+      title.textContent = '正直に こたえられたね';
+      sub.innerHTML = 'それも 強さだよ。<br>どうしても きえない イライラは、<br>あんしんできる人に 話してみて。';
+    }
+
+    list.innerHTML = rows.map(r =>
+      '<div class="row"><span>' + r[0] + '</span><span class="pt">+' + r[1] + '</span></div>'
+    ).join('') + '<div class="row total"><span>ごうけい</span><span>💜 +' + total + '</span></div>';
+
+    const lvBefore = levelOf(save.kira);
+    save.kira += total;
+    persist();
+    const lvAfter = levelOf(save.kira);
+    pendingLevelup = lvAfter > lvBefore ? lvAfter : 0;
+
+    rec.innerHTML = 'これまでの トレーニングせいこう <b>' + save.wins + '</b> 回';
+
+    const into = save.kira % PER_LEVEL;
+    document.getElementById('lvBarLabel').textContent =
+      pendingLevelup ? 'RANK UP！！' : 'つぎのランクまで 💜' + (PER_LEVEL - into);
+    const fill = document.getElementById('lvBarFill');
+    fill.style.width = '0%';
+    setTimeout(() => {
+      fill.style.width = pendingLevelup ? '100%' : (into / PER_LEVEL * 100) + '%';
+    }, 100);
+
+    const colors = ['#ff8fc7', '#efe6ff', '#ffd9ec', '#c5aee8'];
+    for (let i = 0; i < 30; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      c.style.left = Math.random() * 100 + 'vw';
+      c.style.background = colors[i % colors.length];
+      c.style.animationDuration = (2.2 + Math.random() * 2) + 's';
+      c.style.animationDelay = (Math.random() * .8) + 's';
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 5500);
+    }
+    tone(523, .3); setTimeout(() => tone(659, .3), 200); setTimeout(() => tone(784, .5), 400);
+  }
+
+  function afterGoal() {
+    if (pendingLevelup) {
+      showLevelup(pendingLevelup);
+      pendingLevelup = 0;
+    } else {
+      restart();
+    }
+  }
+
+  function showLevelup(lv) {
+    show('scrLevelup');
+    const emoji = document.getElementById('newFriendEmoji');
+    const nameEl = document.getElementById('newFriendName');
+    const sub = document.getElementById('levelupSub');
+    const stars = lv - CHARMS.length;  // Lv10いこうは レジェンド★
+
+    if (stars >= 1) {
+      emoji.textContent = '🌟';
+      nameEl.textContent = '「レジェンドスター」を ゲット';
+      sub.innerHTML = '全チャームせいはの その先へ…<br>' + NAME + 'ちゃんは いま<br>「<b>' + titleOf(lv) + '</b>」！<br>★は ココロの強さの しょうこだよ。';
+    } else {
+      const ch = CHARMS[Math.min(lv - 1, CHARMS.length - 1)];
+      emoji.textContent = ch.e;
+      nameEl.textContent = '「' + ch.n + '」を ゲット';
+      sub.innerHTML = NAME + 'ちゃんのランクが<br>「<b>' + titleOf(lv) + '</b>」に 上がった！<br>新しいチャームは ホーム画面に<br>かざられるよ。';
+    }
+
+    tone(659, .25);
+    setTimeout(() => tone(784, .25), 200);
+    setTimeout(() => tone(1047, .3), 400);
+    setTimeout(() => tone(1319, .6), 600);
+
+    const colors = ['#ff8fc7', '#fff', '#c5aee8'];
+    for (let i = 0; i < 50; i++) {
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      c.style.left = Math.random() * 100 + 'vw';
+      c.style.background = colors[i % colors.length];
+      c.style.animationDuration = (2 + Math.random() * 2) + 's';
+      c.style.animationDelay = (Math.random() * 1) + 's';
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 5500);
+    }
+  }
+
+  function restart() {
+    preLevel = 0; postLevel = 0; extraCount = 0;
+    didBreathIntro = false;
+    refreshGrow();
+    refreshGreeting();
+    show('scrStart');
+  }
+
+  refreshGrow();
+  refreshGreeting();
+
+  // ───── かくしコマンド: バッジを7回れんだで リセット(おとな用) ─────
+  let resetTaps = 0;
+  let resetTimer = null;
+  document.querySelector('.grow-badge').addEventListener('pointerdown', () => {
+    resetTaps++;
+    clearTimeout(resetTimer);
+    resetTimer = setTimeout(() => { resetTaps = 0; }, 1200);
+    if (resetTaps >= 7) {
+      resetTaps = 0;
+      const lv = levelOf(save.kira);
+      if (confirm('【おうちの人用】きろくを ぜんぶ リセットしますか？\n(いまの きろく: Lv.' + lv + ' / 💜' + save.kira + ' / せいこう' + save.wins + '回)\nこのそうさは もとに もどせません。')) {
+        save = { kira: 0, wins: 0 };
+        persist();
+        refreshGrow();
+        refreshGreeting();
+        alert('リセットしました。');
+      }
+    }
+  });
+</script>
+</body>
+</html>
